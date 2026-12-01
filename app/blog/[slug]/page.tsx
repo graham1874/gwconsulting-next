@@ -5,6 +5,8 @@ import Image from "next/image";
 import { wpQuery } from "@/lib/wp";
 
 type Post = {
+  tags: any;
+  categories: any;
   title: string;
   content: string;
   date: string;
