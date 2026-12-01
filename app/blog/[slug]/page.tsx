@@ -34,6 +34,8 @@ async function getPost(slug: string): Promise<Post | null> {
         title
         content
         date
+        categories { nodes { name } }
+        tags { nodes { name } }
         author { node { name } }
         featuredImage { node { sourceUrl altText } }
       }
@@ -82,6 +84,12 @@ export default async function BlogPost({
       <p className="mt-2 text-sm text-gray-300">
         {date}
         {post.author && ` · ${post.author.node.name}`}
+        {post.categories?.nodes.map((node: { name: string }) => (
+          node && ` · ${node.name}`
+        ))}
+        {post.tags?.nodes.map((node: { name: string }) => (
+          node && ` · ${node.name}`
+        ))}
       </p>
 
       {post.featuredImage && (

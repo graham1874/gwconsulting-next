@@ -5,7 +5,7 @@ import Blog from "@/components/blog";
 export default async function BlogPage() {
   const data = await wpQuery(`
     query {
-      posts(where: { categoryName: "Web" }) {
+      posts(where: { categoryName: "Technology" }) {
         nodes { 
           title
           slug
