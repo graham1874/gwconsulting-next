@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Nunito_Sans, Montserrat } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Header from "./header";
 import Footer from "./footer";
@@ -34,6 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex-1 bg-black text-white">{children}</div>
         <Footer />
       </body>
+      {process.env.NEXT_PUBLIC_GA_ID && (
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+      )}
     </html>
   );
 }
