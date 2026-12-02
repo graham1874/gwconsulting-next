@@ -1,14 +1,75 @@
-"use client";
-
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { getPostsByCategory } from "@/lib/posts";
 
-export default function Blog({ data }: { data: any }) {
+type BlogPost = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  date: string;
+  categories: { nodes: { name: string; slug: string }[] };
+  featuredImage: { node: { sourceUrl: string; altText: string } } | null;
+};
+
+type BlogProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  categoryName: string;
+  basePath: string;
+};
+
+type BlogResultsProps = {
+  data: {
+    posts: {
+      nodes: BlogPost[];
+      pageInfo: {
+        hasNextPage: boolean;
+        hasPreviousPage: boolean;
+        startCursor: string | null;
+        endCursor: string | null;
+      };
+    };
+  };
+  basePath: string;
+};
+
+export default function Blog({ searchParams, categoryName, basePath }: BlogProps) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <div className="flex mb-4">
-        {data.posts.nodes.map((post: any) => (
-          <article className="md:w-1/3 p-2" key={post.slug}>
+    <Suspense
+      fallback={
+        <p className="mx-auto max-w-3xl px-4 py-12">Loading posts...</p>
+      }
+    >
+      <BlogResults
+        searchParams={searchParams}
+        categoryName={categoryName}
+        basePath={basePath}
+      />
+    </Suspense>
+  );
+}
+
+async function BlogResults({
+  searchParams,
+  categoryName,
+  basePath,
+}: BlogProps) {
+  const params = await searchParams;
+  const after = typeof params.after === "string" ? params.after : undefined;
+  const before = typeof params.before === "string" ? params.before : undefined;
+  const data = await getPostsByCategory(categoryName, { after, before });
+
+  return <BlogPosts data={data} basePath={basePath} />;
+}
+
+function BlogPosts({ data, basePath }: BlogResultsProps) {
+  const { pageInfo } = data.posts;
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-12">
+      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {data.posts.nodes.map((post) => (
+          <article className="p-2" key={post.slug}>
             <Link className="space-x-2" href={`/blog/${post.slug}`}>
             
                 {post.featuredImage ? (
@@ -39,10 +100,7 @@ export default function Blog({ data }: { data: any }) {
                   month: "short",
                   day: "numeric",
                 })}
-                {post.categories.nodes.map((node: { name: any; }) => (
-                    node && ` · ${node.name}`
-                  )
-                )}
+                {post.categories.nodes.map((node) => ` · ${node.name}`)}
               </p>
 
               <div
@@ -53,6 +111,22 @@ export default function Blog({ data }: { data: any }) {
           </article>
         ))}
       </div>
+      {(pageInfo.hasPreviousPage || pageInfo.hasNextPage) && (
+        <nav aria-label="Pagination" className="flex justify-between">
+          {pageInfo.hasPreviousPage && pageInfo.startCursor ? (
+            <Link href={`${basePath}?before=${encodeURIComponent(pageInfo.startCursor)}`}>
+              Previous
+            </Link>
+          ) : (
+            <span />
+          )}
+          {pageInfo.hasNextPage && pageInfo.endCursor && (
+            <Link href={`${basePath}?after=${encodeURIComponent(pageInfo.endCursor)}`}>
+              Next
+            </Link>
+          )}
+        </nav>
+      )}
     </main>
   );
 }

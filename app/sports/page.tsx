@@ -1,29 +1,15 @@
-import { wpQuery } from "@/lib/wp";
 import Blog from "@/components/blog";
 
-export default async function BlogPage() {
-  const data = await wpQuery(`
-    query {
-      posts(where: { categoryName: "Sports" }) {
-        nodes { 
-          title
-          slug
-          excerpt
-          date
-          author { node { name } }
-          categories { nodes { name slug } }
-          featuredImage {
-            node {
-              sourceUrl(size: MEDIUM_LARGE)
-              altText
-            }
-          }
-        }
-      }
-    }
-  `);
-
+export default function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
-    <Blog data={data} />
+    <Blog
+      searchParams={searchParams}
+      categoryName="Sports"
+      basePath="/sports"
+    />
   );
 }
