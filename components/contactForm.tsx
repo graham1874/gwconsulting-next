@@ -26,8 +26,8 @@ export default function ContactForm() {
             <div>
                 <label htmlFor="subject" className="text-sm font-medium">Subject</label>
                 <div className="relative mt-1">
-                    <select id="subject" name="subject" required className={`${field} appearance-none pr-10`}>
-                        <option value="Coaching" selected>You want to work with me!</option>
+                    <select id="subject" name="subject" required defaultValue="Coaching" className={`${field} appearance-none pr-10`}>
+                        <option value="Coaching">You want to work with me!</option>
                         <option value="Hiring">You want me to work with you.</option>
                         <option value="Coffee">Let's Organize a Coffee Chat</option>
                         <option value="Blog">You loved my blog post but have questions</option>
